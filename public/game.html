@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>MultiPeo - 对战中</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="game-body">
+  <div id="gamePage">
+    <!-- 顶栏 -->
+    <div class="game-topbar">
+      <button id="backBtn" class="btn btn-ghost btn-sm" title="返回大厅">← 大厅</button>
+      <div class="game-info">
+        <span id="roomId" class="room-id"></span>
+      </div>
+      <div class="topbar-spacer"></div>
+    </div>
+
+    <!-- 主体 -->
+    <div class="game-layout">
+      <!-- 左侧：计分板 -->
+      <div class="sidebar left-sidebar">
+        <h3>🏆 排行榜</h3>
+        <div id="scoreboard" class="scoreboard"></div>
+      </div>
+
+      <!-- 中间：游戏区 -->
+      <div class="game-area">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- 倒计时覆盖层 -->
+        <div id="countdownOverlay" class="overlay hidden">
+          <div id="countdownText" class="countdown-text">匹配成功!</div>
+        </div>
+
+        <!-- 游戏结束面板 -->
+        <div id="gameOverPanel" class="overlay hidden">
+          <div class="gameover-card">
+            <h2>🏆 游戏结束</h2>
+            <div id="gameOverResults" class="results"></div>
+            <button id="playAgainBtn" class="btn btn-primary">再来一局</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：聊天 -->
+      <div class="sidebar right-sidebar">
+        <h3>💬 聊天</h3>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-input-wrap">
+          <input type="text" id="chatInput" maxlength="100" placeholder="输入消息..." autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <!-- 移动端控制 -->
+    <div id="mobileControls" class="mobile-controls">
+      <button data-dir="up" class="ctrl-btn up">↑</button>
+      <button data-dir="left" class="ctrl-btn left">←</button>
+      <button data-dir="down" class="ctrl-btn down">↓</button>
+      <button data-dir="right" class="ctrl-btn right">→</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/game.js"></script>
+</body>
+</html>

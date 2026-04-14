@@ -1,0 +1,575 @@
+/* ==================== 全局 ==================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0e17;
+  --bg2: #111827;
+  --card: rgba(17, 24, 39, 0.85);
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --accent: #00ff88;
+  --accent2: #4ecdc4;
+  --danger: #ff4757;
+  --warning: #ffa502;
+  --radius: 12px;
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+body {
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.game-body {
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ==================== 大厅 ==================== */
+#app {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.page { display: none; width: 100%; }
+
+/* 大厅页面居中 */
+#lobbyPage { max-width: 600px; margin: 0 auto; padding: 20px; }
+
+/* 游戏页面全宽 */
+#gamePage { flex-direction: column; height: 100vh; }
+.page.active { /* display 由 JS 控制 */ }
+
+.stars-bg {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.3), transparent),
+    radial-gradient(1.5px 1.5px at 50% 10%, rgba(0,255,136,0.4), transparent),
+    radial-gradient(1px 1px at 70% 40%, rgba(255,255,255,0.4), transparent),
+    radial-gradient(1px 1px at 90% 80%, rgba(78,205,196,0.5), transparent),
+    radial-gradient(1px 1px at 20% 90%, rgba(255,255,255,0.3), transparent);
+  background-size: 200px 200px, 300px 300px, 250px 250px, 400px 400px, 350px 350px, 280px 280px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.lobby-header {
+  text-align: center;
+  padding: 40px 0 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.game-title {
+  font-size: 3rem;
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+.title-icon { font-size: 2.8rem; }
+
+.accent { color: var(--accent); }
+
+.game-subtitle {
+  color: var(--text2);
+  font-size: 1rem;
+  margin-top: 8px;
+  letter-spacing: 2px;
+}
+
+.lobby-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ==================== 卡片 ==================== */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  backdrop-filter: blur(12px);
+}
+
+.name-card label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+
+.name-card input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  font-size: 1.1rem;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.name-card input:focus {
+  border-color: var(--accent);
+}
+
+/* ==================== 按钮 ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #0a0e17;
+}
+
+.btn-primary:hover {
+  background: #33ffaa;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(0, 255, 136, 0.3);
+}
+
+.btn-large {
+  padding: 16px 32px;
+  font-size: 1.2rem;
+  border-radius: 12px;
+  width: 100%;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  border-color: var(--text2);
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+.pulse {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(0, 255, 136, 0); }
+}
+
+/* ==================== 匹配状态 ==================== */
+.match-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+}
+
+.hidden { display: none !important; }
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ==================== 统计 ==================== */
+.stats-card {
+  display: flex;
+  justify-content: space-around;
+  padding: 16px;
+}
+
+.stat {
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text2);
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ==================== 帮助 ==================== */
+.help-card h3 { margin-bottom: 12px; }
+.help-card h4 { margin: 12px 0 8px; font-size: 0.9rem; color: var(--text2); }
+
+.controls-grid {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.control-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-family: monospace;
+}
+
+.food-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.food-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.food-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.food-dot.normal { background: #ff4757; }
+.food-dot.super { background: #2ed573; }
+.food-dot.golden { background: #ffa502; }
+
+.tip {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--text2);
+  padding: 10px;
+  background: rgba(0, 255, 136, 0.05);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+}
+
+/* ==================== 游戏页面 ==================== */
+.game-topbar {
+  display: flex;
+  align-items: center;
+  padding: 6px 16px;
+  background: rgba(17, 24, 39, 0.8);
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  height: 40px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 5;
+}
+
+.room-id {
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: var(--text2);
+}
+
+.topbar-spacer { flex: 1; }
+
+.game-layout {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar {
+  position: absolute;
+  top: 0;
+  z-index: 4;
+  background: rgba(17, 24, 39, 0.85);
+  backdrop-filter: blur(8px);
+  width: 180px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.left-sidebar {
+  left: 0;
+  border-right: 1px solid var(--border);
+}
+.right-sidebar {
+  right: 0;
+  border-left: 1px solid var(--border);
+  border-right: none;
+}
+
+.sidebar h3 {
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+  color: var(--text2);
+}
+
+/* ==================== 计分板 ==================== */
+.scoreboard {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.score-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  transition: all 0.3s;
+}
+
+.score-item.me {
+  background: rgba(0, 255, 136, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(0, 255, 136, 0.2);
+}
+
+.rank {
+  font-weight: 700;
+  color: var(--text2);
+  min-width: 20px;
+}
+
+.name { flex: 1; font-weight: 600; }
+.buff { font-size: 0.7rem; }
+.score { font-weight: 700; color: var(--accent); }
+.length { color: var(--text2); font-size: 0.75rem; }
+
+/* ==================== 游戏区域 ==================== */
+.game-area {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: #060a12;
+  overflow: hidden;
+}
+
+#gameCanvas {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+/* ==================== 覆盖层 ==================== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 10;
+  backdrop-filter: blur(4px);
+}
+
+.countdown-text {
+  font-size: 32px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 0 40px var(--accent);
+  animation: countdownPop 0.5s ease;
+}
+
+@keyframes countdownPop {
+  0% { transform: scale(2); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.gameover-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  text-align: center;
+  min-width: 320px;
+  box-shadow: var(--shadow);
+}
+
+.gameover-card h2 {
+  font-size: 1.8rem;
+  margin-bottom: 20px;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.result-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+}
+
+.result-item.me {
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+}
+
+.result-item.winner {
+  background: rgba(255, 165, 2, 0.1);
+  border: 1px solid rgba(255, 165, 2, 0.3);
+}
+
+.medal { font-size: 1.4rem; }
+.result-name { flex: 1; text-align: left; font-weight: 600; }
+.result-score { font-weight: 700; color: var(--accent); }
+.result-kills { font-size: 0.8rem; color: var(--text2); }
+
+/* ==================== 聊天 ==================== */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  font-size: 0.8rem;
+}
+
+.chat-msg {
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.2);
+  word-break: break-all;
+}
+
+.chat-input-wrap {
+  margin-top: 8px;
+}
+
+.chat-input-wrap input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.chat-input-wrap input:focus {
+  border-color: var(--accent2);
+}
+
+/* ==================== 移动端控制 ==================== */
+.mobile-controls {
+  display: none;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 140px;
+  height: 140px;
+}
+
+.ctrl-btn {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.ctrl-btn:active {
+  background: rgba(0, 255, 136, 0.3);
+  border-color: var(--accent);
+}
+
+.ctrl-btn.up { top: 0; left: 50%; transform: translateX(-50%); }
+.ctrl-btn.down { bottom: 0; left: 50%; transform: translateX(-50%); }
+.ctrl-btn.left { top: 50%; left: 0; transform: translateY(-50%); }
+.ctrl-btn.right { top: 50%; right: 0; transform: translateY(-50%); }
+
+/* ==================== 响应式 ==================== */
+@media (max-width: 900px) {
+  .sidebar { width: 160px; padding: 8px; }
+}
+
+@media (max-width: 700px) {
+  .sidebar { display: none; }
+  .mobile-controls { display: block; }
+  .game-topbar { padding: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse { animation: none; }
+  .spinner { animation: none; }
+  @keyframes spin { to { transform: none; } }
+  @keyframes countdownPop { 0%, 100% { transform: none; opacity: 1; } }
+}
